@@ -1,52 +1,47 @@
-# Deploying Serverless Container App via Azure CLI Lab
+# Deploying an Azure Container App with Azure CLI
 
-Implementation proof documenting the end-to-end deployment of an Azure Container App, automated provision of the managed environment and Log Analytics workspace, external ingress configuration, and web application verification using Azure CLI in the East US region.
+## Objective
 
----
+Deploy a serverless container application with Azure Container Apps using Azure CLI, configure external HTTPS ingress, and validate the running application in East US.
 
-## 1. Architecture & Provisioned Resources
+## Resources Created
 
-All lab infrastructure was provisioned in the East US region under resource group lab-11493-2297488-52b8a957:
+- Container App `containerdemo-app`, 0.5 CPU cores and 1 GiB memory, single revision mode, scaling up to 10 replicas
+- Container Apps Environment `my-containerdemo-apps` on the Consumption workload profile
+- Log Analytics workspace for container logs and metrics
+- External HTTPS ingress on target port 80
+- Application URL `https://containerdemo-app.proudsand-a0c38744.eastus.azurecontainerapps.io`
 
-* Container App: containerdemo-app - Serverless container app running the quickstart image, configured with 0.5 CPU cores, 1 GiB memory, single revision mode, auto-scaling up to 10 replicas, and external HTTPS ingress on target port 80
-* Container Apps Environment: my-containerdemo-apps - Managed environment on Consumption workload profile providing network boundary and container orchestration
-* Log Analytics workspace: workspace-lab11493229748852b8a957yJo6 - Automatically generated analytics workspace collecting operational logs and container metrics
-* Ingress endpoint: https://containerdemo-app.proudsand-a0c38744.eastus.azurecontainerapps.io - Fully qualified domain name routed externally
+## Implementation
 
-![Resource Group Inventory](resources.png)
+### 1. Install the Container Apps extension
 
-*Resource group overview showing the deployed Container App, Container Apps Environment, and Log Analytics workspace.*
+Added and upgraded the Azure CLI `containerapp` extension with preview features enabled.
 
----
+![Install containerapp extension](images/01-install-containerapp-extension.png)
 
-## 2. Implementation & Deployment 
+### 2. Deploy the container app
 
-### Step 1: Install and Upgrade Container App Extension
+Ran `az containerapp up` to deploy `containerdemo-app` in the `my-containerdemo-apps` environment using the quickstart image `mcr.microsoft.com/k8se/quickstart:latest`, with external ingress on target port 80. The command created the Log Analytics workspace and returned the application FQDN.
 
-Added the Azure CLI containerapp extension with preview features enabled to allow management and deployment of Azure Container Apps and managed environments.
+![Create container app](images/02-create-container-app.png)
 
-![Install Extension](install-extension-enable-preview.png)
+### 3. Review the deployed resources
 
-*Adding and upgrading the containerapp extension in Azure CLI.*
+Reviewed the resource group to confirm the Container App, Container Apps Environment, and Log Analytics workspace were created in East US.
 
----
+![Resource group resources](images/03-resource-group-resources.png)
 
-### Step 2: Deploy Container App and Environment
+## Validation
 
-Executed the az containerapp up deployment command to provision the application named containerdemo-app within managed environment my-containerdemo-apps, automatically generating the backend Log Analytics workspace, pulling the quickstart image, configuring external ingress on target port 80, and querying the assigned FQDN.
+Opened the application URL in a browser. The Azure Container Apps Hello World page loaded over HTTPS, confirming the container app was running and accepting external traffic.
 
-![Deploy Container App](create-container-app.png)
+![Validate container app](images/04-validate-container-app.png)
 
-*Executing the container app creation and retrieving the active ingress FQDN.*
+## Key Learnings
 
----
-
-### Step 3: Validate Container App Web Application
-
-Navigated to the retrieved application FQDN in a web browser to verify that the container app was operational and serving the Hello World quickstart interface over HTTPS.
-
-![Validate Container App](container-verification.png)
-
-*Browser confirmation displaying the running Azure Container Apps Hello World landing page.*
-
-
+- Installing and upgrading Azure CLI extensions
+- Deploying a container app with `az containerapp up`
+- Container Apps managed environments and the Consumption workload profile
+- External ingress and target port configuration
+- Log Analytics integration for container logs
